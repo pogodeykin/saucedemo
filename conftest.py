@@ -54,7 +54,7 @@ def browser(request):
 
 @pytest.fixture
 def driver(browser):
-
+    """Алиас для тестов, которые используют аргумент driver."""
     return browser
 
 

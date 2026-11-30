@@ -9,7 +9,7 @@ from pages.login_page import LoginPage
 
 
 @allure.title("Успешная авторизация")
-@allure.description("Пользователь с корректными данными попадает в каталог.")
+@allure.description("Вход с корректными данными открывает каталог товаров.")
 def test_successful_login(driver):
     LoginPage(driver).login(VALID_USER.username, VALID_USER.password)
     assert InventoryPage(driver).title() == "Products"
@@ -23,6 +23,10 @@ def test_successful_login(driver):
     ],
 )
 @allure.title("Ошибка авторизации при незаполненном поле")
+@allure.description(
+    "Проверяется сообщение об ошибке, если введён только логин "
+    "или только пароль."
+)
 def test_login_with_one_empty_field(driver, username, password, expected_error):
     page = LoginPage(driver).login(username, password)
     assert page.error_text() == expected_error
@@ -36,6 +40,9 @@ def test_login_with_one_empty_field(driver, username, password, expected_error):
     ],
 )
 @allure.title("Ошибка авторизации с некорректными данными")
+@allure.description(
+    "Проверяется сообщение об ошибке при вводе неверного логина и/или пароля."
+)
 def test_login_with_invalid_credentials(driver, username, password):
     page = LoginPage(driver).login(username, password)
     assert page.error_text() == (
@@ -44,6 +51,9 @@ def test_login_with_invalid_credentials(driver, username, password):
 
 
 @allure.title("Сортировка товаров: цена от меньшей к большей")
+@allure.description(
+    "После выбора сортировки цены товаров идут от меньшей к большей."
+)
 def test_sort_products_by_price_ascending(driver):
     LoginPage(driver).login(VALID_USER.username, VALID_USER.password)
     prices = InventoryPage(driver).sort_price_low_to_high().prices()
@@ -51,6 +61,9 @@ def test_sort_products_by_price_ascending(driver):
 
 
 @allure.title("Удаление товара из корзины")
+@allure.description(
+    "Добавленный товар удаляется из корзины и отсутствует в её списке."
+)
 def test_remove_product_from_cart(driver):
     LoginPage(driver).login(VALID_USER.username, VALID_USER.password)
     inventory = InventoryPage(driver)
@@ -63,6 +76,9 @@ def test_remove_product_from_cart(driver):
 
 
 @allure.title("Позитивное оформление заказа")
+@allure.description(
+    "Заказ с заполненными данными оформляется успешно."
+)
 def test_successful_checkout(driver):
     LoginPage(driver).login(VALID_USER.username, VALID_USER.password)
     InventoryPage(driver).add_item("Sauce Labs Backpack").open_cart()
@@ -81,6 +97,9 @@ def test_successful_checkout(driver):
 
 
 @allure.title("Проверка итоговой суммы при пустой корзине")
+@allure.description(
+    "Проверяется содержимое корзины и поле итоговой суммы при пустом заказе."
+)
 def test_empty_cart_checkout_total(driver):
     LoginPage(driver).login(VALID_USER.username, VALID_USER.password)
     InventoryPage(driver).open_cart()
@@ -106,6 +125,9 @@ def test_empty_cart_checkout_total(driver):
     ],
 )
 @allure.title("Ошибка оформления заказа при пропуске обязательного поля")
+@allure.description(
+    "При пропуске обязательного поля отображается соответствующее сообщение."
+)
 def test_checkout_required_field_validation(
     driver, missing_field, expected_error
 ):
@@ -126,6 +148,9 @@ def test_checkout_required_field_validation(
 
 
 @allure.title("Состав корзины сохраняется после logout и повторного входа")
+@allure.description(
+    "Проверяется, что товары в корзине остаются после logout и повторной авторизации."
+)
 def test_cart_persists_after_logout_and_login(driver):
     LoginPage(driver).login(VALID_USER.username, VALID_USER.password)
     InventoryPage(driver).add_item("Sauce Labs Backpack")
