@@ -3,6 +3,8 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select
 
 from pages.base_page import BasePage
+from pages.cart_page import CartPage
+from pages.login_page import LoginPage
 
 
 class InventoryPage(BasePage):
@@ -11,7 +13,6 @@ class InventoryPage(BasePage):
     ITEMS = (By.CSS_SELECTOR, ".inventory_item")
     PRICES = (By.CSS_SELECTOR, ".inventory_item_price")
     CART_LINK = (By.CSS_SELECTOR, ".shopping_cart_link")
-    CART_BADGE = (By.CSS_SELECTOR, ".shopping_cart_badge")
     MENU_BUTTON = (By.ID, "react-burger-menu-btn")
     LOGOUT_LINK = (By.ID, "logout_sidebar_link")
 
@@ -32,31 +33,37 @@ class InventoryPage(BasePage):
         ]
 
     def add_item(self, item_name):
-        slug = item_name.lower().replace(" ", "-")
-        add_button = (
-            By.CSS_SELECTOR,
-            f"[data-test='add-to-cart-{slug}']",
+        card_locator = (
+            By.XPATH,
+            "//div[contains(concat(' ', normalize-space(@class), ' '), "
+            "' inventory_item ')]"
+            f"[.//*[contains(@class, 'inventory_item_name') "
+            f"and normalize-space()='{item_name}']]",
         )
 
-        badges = self.driver.find_elements(*self.CART_BADGE)
-        previous_count = int(badges[0].text) if badges else 0
+        card = self.wait.until(
+            EC.presence_of_element_located(card_locator)
+        )
+        card.find_element(By.CSS_SELECTOR, "button").click()
 
-        self.click(add_button)
-
-        def cart_count_increased(driver):
-            badges = driver.find_elements(*self.CART_BADGE)
-            current_count = int(badges[0].text) if badges else 0
-            return current_count == previous_count + 1
-
-        self.wait.until(cart_count_increased)
+        remove_button_locator = (
+            By.XPATH,
+            f"{card_locator[1]}//button[normalize-space()='Remove']",
+        )
+        self.wait.until(
+            EC.presence_of_element_located(remove_button_locator)
+        )
         return self
 
-    def open_cart(self):
+    def open_cart(self) -> CartPage:
         self.click(self.CART_LINK)
         self.wait.until(EC.url_contains("cart.html"))
-        return self
+        return CartPage(self.driver)
 
-    def logout(self):
+    def logout(self) -> LoginPage:
         self.click(self.MENU_BUTTON)
         self.click(self.LOGOUT_LINK)
-        return self
+        self.wait.until(
+            EC.visibility_of_element_located(LoginPage.USERNAME)
+        )
+        return LoginPage(self.driver)

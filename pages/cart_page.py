@@ -2,6 +2,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 
 from pages.base_page import BasePage
+from pages.checkout_page import CheckoutInfoPage
 
 
 class CartPage(BasePage):
@@ -37,6 +38,6 @@ class CartPage(BasePage):
         )
         return self
 
-    def checkout(self):
+    def checkout(self) -> CheckoutInfoPage:
         self.click(self.CHECKOUT)
-        return self
+        return CheckoutInfoPage(self.driver)
